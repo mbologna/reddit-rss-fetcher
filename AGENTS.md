@@ -20,8 +20,6 @@ Self-hosted Reddit RSS fetcher and subreddit archiver: authenticated feeds and M
   a token, `/health`, `POST /fetch`); console script `reddit-rss-server`,
   uvicorn on `$PORT` (Cloud Run sets it), default 8080. It reads
   `GCS_BUCKET` and `SERVE_TOKEN` at import.
-- `compat/run.sh`: the image's former command, `/app/run.sh`, kept for
-  deployments that still name it; remove when none does.
 - `tests/`: pytest; Reddit (PRAW) and GCS are mocked, and the `pages`
   fixture (`conftest.py`) serves linked pages: tests never touch the network.
 - `Dockerfile`: two stages, `uv sync --locked` into `/opt/venv`, then a

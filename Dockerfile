@@ -47,11 +47,6 @@ RUN /usr/local/bin/python3 -m pip uninstall -y --root-user-action=ignore pip \
 # new volume mounted on one starts writable.
 RUN groupadd -g 1000 appuser && useradd -r -u 1000 -g 1000 -d /nonexistent -s /usr/sbin/nologin appuser \
     && mkdir -p /output && chown 1000:1000 /output
-# Transitional: the image's command was /app/run.sh before the src/ layout;
-# compat/run.sh runs reddit-rss-fetcher for deployments that still name it.
-# Remove both lines once none does.
-WORKDIR /app
-COPY --chmod=0755 compat/run.sh ./
 # The distribution's security fixes published since the base image was
 # built: Docker's official images are rebuilt only every week or few.
 # Each push to main that rebuilds the image takes the fixes released since.

@@ -83,8 +83,6 @@ The package installs three console scripts:
 - `reddit-rss-fetch`: with `GCS_BUCKET` set, runs one cycle and exits; without it, writes to `OUTPUT_DIR` and repeats every `FETCH_INTERVAL_HOURS`.
 - `reddit-rss-server`: the FastAPI service, run by [Uvicorn](https://uvicorn.dev/) on `0.0.0.0`, port `$PORT` (Cloud Run sets it; default `8080`).
 
-`/app/run.sh`, the image's command before the code moved to `src/reddit_rss_fetcher/`, still works and runs `reddit-rss-fetcher`.
-
 ## Configuration
 
 ### Fetcher
