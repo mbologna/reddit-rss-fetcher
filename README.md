@@ -50,6 +50,17 @@ The first row is counted from `front-page-state.json`. The others filter the sam
 
 Each fetch logs how many posts it listed, admitted and left out, and how many the feed holds, then the listing itself as JSON: `[post ID, subreddit, rank, 1 if in the feed]` for each post. Replayed from the logs, the listings give each post's rank over time, including the posts the cap left out.
 
+The cap stays first come. A hold window, which waits a few hours and then admits the subreddit's best post seen so far, was replayed against 68 listings from 2026-11-25 to 30. The replay, seeded with the live decisions until 2026-11-26, reproduced every live first-come decision. It ranks each post by the best rank it reached, and counts a slot as a miss when a later post from the same subreddit, never admitted, ranked higher:
+
+| Rule | Items a day | Slots with a better post missed | Mean best rank | Mean delay |
+|---|---|---|---|---|
+| First come | 34 | 22% | 13.4 | 2.7 h |
+| Hold 2 hours | 32 | 24% | 13.2 | 4.4 h |
+| Hold 4 hours | 31 | 26% | 13.0 | 5.9 h |
+| Hold 6 hours | 31 | 27% | 12.7 | 7.6 h |
+
+Waiting longer misses more, not fewer: in every listing the hot list held at most one post a subreddit, so a window only compares a post with the ones that replace it, and the better post mostly comes after the window closes. The best rank gains less than one place out of 25 for hours of delay, and the feed exists to beat a feed reader's lag. Admitting the missed posts without delay takes `FRONT_PAGE_PER_SUBREDDIT=2`, at more items a day. Counted from the logs, the live feed brought 34 to 39 new items a day from 2026-11-26 to 29.
+
 ## Quick start
 
 ```bash
