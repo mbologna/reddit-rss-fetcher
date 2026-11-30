@@ -9,7 +9,7 @@ reddit-rss-fetcher builds [RSS](https://en.wikipedia.org/wiki/RSS) feeds of your
 
 Reddit used to publish a private RSS feed of each user's front page (`reddit.com/.rss?feed=TOKEN&user=USERNAME`). Added to a feed reader such as [Feedly](https://feedly.com/), it lagged by hours, between Reddit throttling aggregators and Feedly's own polling interval. On 2026-11-13 Reddit stopped serving RSS altogether.
 
-This project reads the front page and subreddits through the Reddit API with [PRAW](https://praw.readthedocs.io/) and writes static RSS files, so the feed reader subscribes to a URL you control. Reddit is also closing its public Data API: it has refused new apps since 2026-10-31 and shuts off the rest by March 2027. The project stops working then.
+This project reads the front page and subreddits through the Reddit API with [PRAW](https://praw.readthedocs.io/) and writes static RSS files, so the feed reader subscribes to a URL you control. Reddit is also closing its public Data API. It has refused new apps since 2026-10-31, starts closing access on 2027-01-12 for apps not registered at <https://developers.reddit.com/app-registration>, and closes it to the rest in March 2027, on a day it has not yet named. The project stops working then; [End of life](#end-of-life) covers what follows.
 
 ## What it writes
 
@@ -180,6 +180,16 @@ The project skeleton comes from the [Copier](https://copier.readthedocs.io/) tem
 - Every option built on the API, this one included, ends when Reddit's Data API closes, by March 2027.
 
 Checked 2026-11-23.
+
+## End of life
+
+When Reddit refuses the account's requests, every fetch cycle fails. The fetcher logs PRAW's error, `last-run` stops advancing, and `/health` answers 503 once `last-run` is `STALE_AFTER_HOURS` old (7 by default), which the uptime check reports. The server keeps serving the last files written, so a feed reader shows no error: the feeds stop gaining items.
+
+To retire the project:
+
+1. Copy the Markdown archive out of the bucket if you want to keep it; the bucket goes with the GCP project.
+2. In the private OpenTofu repository, destroy the Cloud Run stack and delete its GCP project, and remove the Cron Trigger that calls `POST /fetch` and the uptime check on `/health`.
+3. Archive this GitHub repository, which stops CI, the weekly releases and Renovate, and delete the `reddit-rss-fetcher` package from the GitHub Container Registry.
 
 ## Versioning
 
