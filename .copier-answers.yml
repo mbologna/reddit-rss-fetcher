@@ -11,8 +11,7 @@ cloud_run: service
 codecov: true
 coverage_fail_under: 99
 description: 'Self-hosted Reddit RSS fetcher and subreddit archiver: authenticated
-    feeds and Markdown exports behind a token-protected FastAPI proxy, on Cloud Run
-    or Kubernetes'
+    feeds and Markdown exports behind a token-protected FastAPI proxy on Cloud Run'
 entrypoint: cmd
 forge: github
 image_uid: 1000

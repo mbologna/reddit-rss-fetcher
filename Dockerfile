@@ -26,7 +26,7 @@ FROM python:3.15.2-slim@sha256:65a65fc7b30b06cb6df4930fd4650697cb23f4c2698ab81fc
 # release tags are a changelog and build nothing, so no .version
 # (pyproject.toml's is a placeholder).
 LABEL org.opencontainers.image.title="reddit-rss-fetcher" \
-      org.opencontainers.image.description="Self-hosted Reddit RSS fetcher and subreddit archiver: authenticated feeds and Markdown exports behind a token-protected FastAPI proxy, on Cloud Run or Kubernetes" \
+      org.opencontainers.image.description="Self-hosted Reddit RSS fetcher and subreddit archiver: authenticated feeds and Markdown exports behind a token-protected FastAPI proxy on Cloud Run" \
       org.opencontainers.image.licenses="MIT"
 COPY --from=build /opt/venv /opt/venv
 # Run-time writes go to /tmp (HOME too), so the root filesystem can be

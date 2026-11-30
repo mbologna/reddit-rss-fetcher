@@ -1,6 +1,6 @@
 # AGENTS.md — reddit-rss-fetcher
 
-Self-hosted Reddit RSS fetcher and subreddit archiver: authenticated feeds and Markdown exports behind a token-protected FastAPI proxy, on Cloud Run or Kubernetes. User-facing docs: `README.md`.
+Self-hosted Reddit RSS fetcher and subreddit archiver: authenticated feeds and Markdown exports behind a token-protected FastAPI proxy on Cloud Run. User-facing docs: `README.md`.
 
 ## Layout
 
