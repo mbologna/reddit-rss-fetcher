@@ -23,5 +23,3 @@ services:
       - OUTPUT_DIR=/output
     volumes:
       - ./output:/output
-    labels:
-      autoheal: "true"

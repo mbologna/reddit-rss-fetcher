@@ -756,7 +756,6 @@ def test_write_file_uploads_encoded_text_to_gcs(fake_bucket):
     blob = fake_bucket.blob.return_value
     fake_bucket.blob.assert_called_once_with("sub.xml")
     blob.upload_from_string.assert_called_once_with("héllo".encode(), content_type="application/xml", timeout=60)
-    assert blob.cache_control == "public, max-age=43200"
 
 
 def test_write_file_reuses_the_gcs_client(fake_bucket):

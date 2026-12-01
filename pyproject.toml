@@ -5,7 +5,7 @@ name = "reddit-rss-fetcher"
 # marks a changelog entry with no image of its own. Nothing reads this field
 # at run time.
 version = "0.0.0"
-description = "Self-hosted Reddit RSS fetcher and subreddit archiver: authenticated feeds and Markdown exports behind a token-protected FastAPI proxy, on Cloud Run or Kubernetes"
+description = "Self-hosted Reddit RSS fetcher and subreddit archiver: authenticated feeds and Markdown exports behind a token-protected FastAPI proxy on Cloud Run"
 readme = "README.md"
 license = "MIT"
 authors = [{ name = "Michele Bologna" }]

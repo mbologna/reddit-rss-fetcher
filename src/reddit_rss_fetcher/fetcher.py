@@ -102,7 +102,6 @@ def write_file(path, content, content_type="application/xml"):
         if isinstance(content, str):
             content = content.encode("utf-8")
         blob = _gcs().bucket(GCS_BUCKET).blob(path)
-        blob.cache_control = "public, max-age=43200"
         blob.upload_from_string(content, content_type=content_type, timeout=60)
     else:
         out_path = os.path.join(OUTPUT_DIR, path)
@@ -299,10 +298,6 @@ def _add_entry(fg: FeedGenerator, entry: dict, published: float | None = None) -
     fe.pubDate(datetime.fromtimestamp(when, tz=UTC))
 
 
-def _add_post(fg: FeedGenerator, post, archive_url: str = "", minutes: int | None = None) -> None:
-    _add_entry(fg, _entry(post, archive_url, minutes))
-
-
 def _load_front_page_state() -> dict:
     """The posts the front-page feed listed, by id; empty when missing or unreadable."""
     raw = read_file(FRONT_PAGE_STATE)
@@ -440,7 +435,7 @@ def fetch_subreddit(reddit: praw.Reddit, subreddit_name: str, times: ReadingTime
             f"{post.selftext}\n"
         )
         write_file(md_rel_path, md_content, "text/plain; charset=utf-8")
-        _add_post(fg, post, _archive_url(md_rel_path), times.minutes(post.url))
+        _add_entry(fg, _entry(post, _archive_url(md_rel_path), times.minutes(post.url)))
 
     write_file(f"{subreddit_name}.xml", fg.rss_str(pretty=True))
 
