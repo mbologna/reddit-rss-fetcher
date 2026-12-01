@@ -1,7 +1,18 @@
 # reddit-rss-fetcher
 
 [![CI](https://github.com/mbologna/reddit-rss-fetcher/actions/workflows/ci.yml/badge.svg)](https://github.com/mbologna/reddit-rss-fetcher/actions/workflows/ci.yml)
-[MIT licensed](LICENSE).
+[![codecov](https://codecov.io/gh/mbologna/reddit-rss-fetcher/graph/badge.svg)](https://codecov.io/gh/mbologna/reddit-rss-fetcher)
+[![release](https://img.shields.io/github/v/release/mbologna/reddit-rss-fetcher?sort=semver)](https://github.com/mbologna/reddit-rss-fetcher/releases)
+[![Python](https://img.shields.io/badge/python-%E2%89%A53.15-blue?logo=python&logoColor=white)](pyproject.toml)
+[![image](https://img.shields.io/badge/image-ghcr.io%2Fmbologna%2Freddit--rss--fetcher-blue?logo=docker&logoColor=white)](https://github.com/mbologna/reddit-rss-fetcher/pkgs/container/reddit-rss-fetcher)
+[![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv)
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
+[![Checked with mypy](https://www.mypy-lang.org/static/mypy_badge.svg)](https://mypy-lang.org/)
+[![security: bandit](https://img.shields.io/badge/security-bandit-yellow.svg)](https://github.com/PyCQA/bandit)
+[![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit)](https://github.com/pre-commit/pre-commit)
+[![Renovate](https://img.shields.io/badge/renovate-enabled-brightgreen?logo=renovatebot)](https://docs.renovatebot.com/)
+[![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-%23FE5196?logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org/)
+[![Copier](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/copier-org/copier/master/img/badge/badge-grayscale-inverted-border-orange.json)](https://github.com/mbologna/python-app-template)
 
 reddit-rss-fetcher builds [RSS](https://en.wikipedia.org/wiki/RSS) feeds of your [Reddit](https://www.reddit.com/) front page and of chosen subreddits, and archives each subreddit post as a [Markdown](https://en.wikipedia.org/wiki/Markdown) file. In production it writes the files to a [Google Cloud Storage](https://cloud.google.com/storage) bucket and serves them from a [FastAPI](https://fastapi.tiangolo.com/) service on [Cloud Run](https://cloud.google.com/run) that requires a token. Without a bucket it writes to a local directory, for development.
 
@@ -156,20 +167,33 @@ The same run deploys that image to the Cloud Run service by its digest; the `sha
 
 The image runs as uid `1000`, has no pip, and writes only to `/tmp` and `/output`, so its root filesystem can be read-only.
 
+A push to `main` that fixes a CVE, a `fix(security)` commit or a Dockerfile base image update that drops fixable HIGH or CRITICAL findings, tags a release at once ([Versioning](#versioning)).
+
 ## Development
 
-```bash
+```sh
 uv sync
-uv run pytest
+uv run pytest                     # with the coverage gate from pyproject.toml
 uv run ruff check . && uv run ruff format --check .
-uv run pre-commit install
+uv run pre-commit install         # the same checks before each commit
+docker build -t reddit-rss-fetcher .
 ```
 
-The project uses [uv](https://docs.astral.sh/uv/), [Ruff](https://docs.astral.sh/ruff/) and [pytest](https://docs.pytest.org/); tests mock PRAW and the bucket. CI fails when coverage drops below `fail_under` in `pyproject.toml`, now 99%. The [pre-commit](https://pre-commit.com/) hooks also run [mypy](https://mypy-lang.org/), [Bandit](https://bandit.readthedocs.io/) and [hadolint](https://github.com/hadolint/hadolint).
+The project uses [uv](https://docs.astral.sh/uv/), [Ruff](https://docs.astral.sh/ruff/) and [pytest](https://docs.pytest.org/); tests mock PRAW and the bucket. CI fails when coverage drops below `fail_under` in `pyproject.toml`, now 99.4%. The [pre-commit](https://pre-commit.com/) hooks also run [mypy](https://mypy-lang.org/), [Bandit](https://bandit.readthedocs.io/) and [hadolint](https://github.com/hadolint/hadolint).
 
-Dependencies resolve only to releases at least 7 days old (`exclude-newer` in `pyproject.toml`), and the image installs exactly what `uv.lock` pins. To take a CVE fix released less than 7 days ago, add a temporary `exclude-newer-package = { <package> = false }` override under `[tool.uv]`, run `uv lock --upgrade-package <package>`, and drop the override once the release is a week old.
+Dependencies resolve only to releases at least 7 days old (`exclude-newer`
+in `pyproject.toml`), and the image installs exactly what `uv.lock` pins.
+To take a CVE fix released less than 7 days ago, add the package to
+`exclude-newer-package` under `[tool.uv]` as `<name> = false`, run
+`uv lock --upgrade-package <name>`, and remove the entry once the release
+is a week old.
 
-The project skeleton comes from the [Copier](https://copier.readthedocs.io/) template [python-app-template](https://github.com/mbologna/python-app-template), recorded in `.copier-answers.yml`. [Renovate](https://docs.renovatebot.com/) opens a pull request for each template release; `uvx copier update` applies one by hand.
+The skeleton (Dockerfile, CI, lint and test configuration) comes from the
+[Copier](https://copier.readthedocs.io/) template
+[python-app-template](https://github.com/mbologna/python-app-template),
+recorded in `.copier-answers.yml`; [Renovate](https://docs.renovatebot.com/)
+proposes its updates as pull requests, and `uvx copier update` applies one
+by hand.
 
 ## Why not an existing tool
 
@@ -193,4 +217,21 @@ To retire the project:
 
 ## Versioning
 
-`main` is what runs: each push to it that changes the image deploys it to Cloud Run ([Docker image](#docker-image)). Releases follow SemVer as a changelog: every Monday at 06:00 UTC [auto-release](https://github.com/mbologna/auto-release) tags `vX.Y.Z` from the [Conventional Commit](https://www.conventionalcommits.org/) types merged since the last tag (`feat` minor; `fix`, `perf`, `revert` patch; a breaking change major), or cuts a maintenance release for a week of only dependency updates. A push to `main` also tags a release at once when it fixes a CVE: a `fix(security)` commit, or a Dockerfile base image update that drops fixable HIGH or CRITICAL findings. The tag builds no image and deploys nothing; its [GitHub Release](https://github.com/mbologna/reddit-rss-fetcher/releases) lists the changes. See the [versioning standard](https://github.com/mbologna/.github/blob/main/VERSIONING.md).
+Every push to main that changes the image publishes it as `latest` and
+`sha-<commit>` and deploys it, by digest, to the Cloud Run service.
+The `sha-*` images are the rollback window.
+
+Releases are the git tags `vX.Y.Z` and their GitHub Releases, a changelog
+of what main already deployed. They follow SemVer:
+[auto-release](https://github.com/mbologna/auto-release) tags them from the
+Conventional Commit types (`feat` minor; `fix`, `perf`, `revert` patch; a
+breaking change major). A weekly CI run (Monday 06:00 UTC) tags the next
+version when such a commit landed, or a maintenance patch when dependency
+updates are waiting; a CVE fix releases on the push that brings it. A tag
+builds no image. `version` in `pyproject.toml` is a placeholder and stays
+`0.0.0`. See the
+[versioning standard](https://github.com/mbologna/.github/blob/main/VERSIONING.md).
+
+## Licence
+
+MIT: see [LICENSE](LICENSE).
