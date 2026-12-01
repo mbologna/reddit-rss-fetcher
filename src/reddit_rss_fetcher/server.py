@@ -16,9 +16,9 @@ import secrets
 import threading
 from datetime import UTC, datetime, timedelta
 
+import google.cloud.storage as storage
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse, Response
-from google.cloud import storage
 from google.cloud.exceptions import NotFound
 from pydantic import BaseModel
 
